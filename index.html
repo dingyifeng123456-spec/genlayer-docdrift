@@ -4,14 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DocDrift — Consensus Docs vs. Code Sync Auditor on GenLayer</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='14' fill='%2306080c'%3EDD%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='0.55' stop-color='%2310b981'/%3E%3Cstop offset='1' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='36' height='36' rx='10' fill='%230b0f17' stroke='url(%23g)' stroke-width='2'/%3E%3Cpath d='M11 10h9l5 5v11a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V12a2 2 0 0 1 2-2z' fill='none' stroke='url(%23g)' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M14 19l3 3 5-5' fill='none' stroke='%2334d399' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./assets/styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand" id="brandHome" role="button" tabindex="0">
-        <div class="brand-mark">DD</div>
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="ddGrad" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#22d3ee"/>
+                <stop offset="55%" stop-color="#10b981"/>
+                <stop offset="100%" stop-color="#f59e0b"/>
+              </linearGradient>
+            </defs>
+            <path d="M16 2.5L27.5 8.8V23.2L16 29.5L4.5 23.2V8.8L16 2.5Z" stroke="url(#ddGrad)" stroke-width="1.8" fill="rgba(34,211,238,0.08)"/>
+            <path d="M12.5 11.5L9 16L12.5 20.5" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M19.5 11.5L23 16L19.5 20.5" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M17.4 10.5L14.6 21.5" stroke="#34d399" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
         <div>
           <div class="brand-title">DocDrift <span class="brand-tag">v1.1</span></div>
           <div class="brand-sub" data-i18n="brandSub">GenLayer Docs vs. Code Auditor</div>
@@ -59,8 +73,8 @@
             <span data-i18n="heroKicker">GENLAYER TWO-STAGE WEB + LLM CONSENSUS</span>
           </div>
           <h1>
-            <span data-i18n="heroTitleLead">Audit Every Protocol.</span><br />
-            <span class="hero-accent" id="heroRotatingWord">Verify Code Sync.</span>
+            <span data-i18n="heroTitleLead">Audit Every Protocol</span><br />
+            <span class="hero-accent" id="heroRotatingWord">Verify Code Sync</span>
           </h1>
           <p data-i18n="boardDesc">Catch stale READMEs, phantom functions, and outdated contract addresses before users or integrators do. Every audit runs deterministic symbol extraction + two-stage GenLayer validator consensus.</p>
         </div>
