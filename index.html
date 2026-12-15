@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocDrift — Consensus Docs vs. Code Sync Auditor on GenLayer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='14' fill='%2306080c'%3EDD%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <div class="brand-mark">DD</div>
+        <div>
+          <div class="brand-title">DocDrift <span class="brand-tag">v1.1</span></div>
+          <div class="brand-sub" data-i18n="brandSub">GenLayer Docs vs. Code Auditor</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Primary">
+        <button type="button" class="nav-btn active" data-view="board" data-i18n="navBoard">Audited Repos</button>
+        <button type="button" class="nav-btn" data-view="audit" data-i18n="navAudit">Audit Workbench</button>
+        <button type="button" class="nav-btn" data-view="report" data-i18n="navReport">Diagnosis Report</button>
+        <button type="button" class="nav-btn" data-view="consensus" data-i18n="navConsensus">Consensus</button>
+      </nav>
+
+      <div class="controls">
+        <button type="button" class="mode-pill" id="modeToggleBtn" title="Switch between Live Studio RPC and Demo Simulation"></button>
+        <button type="button" class="btn btn-sm lang-btn" id="langToggleBtn">中文</button>
+        <button type="button" class="btn btn-sm btn-primary" id="walletBtn"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="contract-banner">
+      <div class="telemetry-left">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <strong data-i18n="networkLabel">Network:</strong>
+        <span class="mono" id="networkNameText">GenLayer Studio (61999)</span>
+        <span>·</span>
+        <strong data-i18n="contractLabel">Contract:</strong>
+        <a class="mono" id="contractExplorerLink" target="_blank" rel="noopener noreferrer"></a>
+      </div>
+      <div class="controls">
+        <button type="button" class="btn btn-sm" id="switchChainBtn" data-i18n="switchChain">Switch Studio Net</button>
+        <button type="button" class="btn btn-sm" id="refreshBtn" data-i18n="refresh">Refresh</button>
+      </div>
+    </section>
+
+    <!-- VIEW 1: BOARD -->
+    <section id="view-board">
+      <div class="hero-stage" id="heroStage">
+        <canvas id="heroCanvas" aria-hidden="true"></canvas>
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span class="hero-badge-dot" aria-hidden="true"></span>
+            <span data-i18n="heroKicker">GENLAYER TWO-STAGE WEB + LLM CONSENSUS</span>
+          </div>
+          <h1>
+            <span data-i18n="heroTitleLead">Audit Every Protocol.</span><br />
+            <span class="hero-accent" id="heroRotatingWord">Verify Code Sync.</span>
+          </h1>
+          <p data-i18n="boardDesc">Catch stale READMEs, phantom functions, and outdated contract addresses before users or integrators do. Every audit runs deterministic symbol extraction + two-stage GenLayer validator consensus.</p>
+        </div>
+
+        <div class="hero-bottom-row">
+          <div class="hero-ctas">
+            <button type="button" class="btn btn-primary btn-hero-cta" id="heroLaunchAuditBtn">
+              <span data-i18n="heroCtaPrimary">Launch QuickScan →</span>
+              <span class="cta-sub" data-i18n="heroCtaPrimarySub">Register Docs + Source & Dispatch AI Nodes</span>
+            </button>
+            <button type="button" class="btn btn-glass btn-hero-cta" id="heroViewConsensusBtn">
+              <span data-i18n="heroCtaSecondary">How Consensus Works</span>
+              <span class="cta-sub" data-i18n="heroCtaSecondarySub">strict_eq + prompt_comparative Architecture</span>
+            </button>
+          </div>
+
+          <div class="hero-metrics" id="heroInlineMetrics"></div>
+        </div>
+      </div>
+
+      <!-- QuickScan Bar -->
+      <form class="quickscan-bar" id="quickScanForm" novalidate>
+        <span class="badge badge-PENDING" data-i18n="quickScanBadge">QUICKSCAN</span>
+        <input id="qsDocsInput" type="url" placeholder="Docs raw URL (https://raw.githubusercontent.com/.../README.md)" />
+        <input id="qsCodeInput" type="url" placeholder="Source raw URL (https://raw.githubusercontent.com/.../contract.py)" />
+        <button type="submit" class="btn btn-primary" data-i18n="quickScanBtn">Scan Pair →</button>
+      </form>
+
+      <div class="bento-metrics" id="statsGrid"></div>
+
+      <div class="toolbar">
+        <input id="searchInput" type="search" placeholder="Search repo, slug, or summary..." />
+        <select id="verdictFilter">
+          <option value="ALL" data-i18n="optAll">All verdicts</option>
+          <option value="IN_SYNC">IN_SYNC</option>
+          <option value="MINOR_DRIFT">MINOR_DRIFT</option>
+          <option value="MAJOR_DRIFT">MAJOR_DRIFT</option>
+          <option value="PENDING">PENDING</option>
+        </select>
+        <select id="sortSelect">
+          <option value="scoreDesc" data-i18n="sortScoreDesc">Score: High to Low</option>
+          <option value="scoreAsc" data-i18n="sortScoreAsc">Score: Low to High</option>
+          <option value="auditsDesc" data-i18n="sortAuditsDesc">Most Audited</option>
+          <option value="nameAsc" data-i18n="sortNameAsc">Name A–Z</option>
+        </select>
+        <button type="button" class="btn" id="exportBoardCsvBtn" data-i18n="exportCsv">Export CSV</button>
+      </div>
+
+      <div class="cards-grid" id="projectsGrid"></div>
+    </section>
+
+    <!-- VIEW 2: AUDIT WORKBENCH -->
+    <section id="view-audit" class="hidden">
+      <div class="hero-stage" style="min-height:auto;padding:24px 28px">
+        <div class="hero-content">
+          <div class="hero-badge"><span class="hero-badge-dot"></span><span data-i18n="workbenchKicker">ON-CHAIN DISPATCH TERMINAL</span></div>
+          <h1 style="font-size:28px" data-i18n="auditTitle">Register & Run Consensus Audit</h1>
+          <p data-i18n="auditDesc">Register a public documentation URL alongside its canonical source code URL, then dispatch GenLayer validators to verify reachability, extract source symbols, and compute a semantic drift report.</p>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <form class="panel" id="registerForm" novalidate>
+          <h2 style="margin-top:0" data-i18n="registerHeading">1. Register Docs + Code Pair</h2>
+          <div class="presets">
+            <button type="button" class="btn btn-sm" data-preset="sla" data-i18n="presetSla">Preset: SLAOracle (In Sync)</button>
+            <button type="button" class="btn btn-sm" data-preset="reg" data-i18n="presetReg">Preset: SemanticRegistry (In Sync)</button>
+            <button type="button" class="btn btn-sm" data-preset="drift" data-i18n="presetDrift">Preset: Drifted Docs Example</button>
+          </div>
+
+          <div class="field">
+            <label for="fSlug" data-i18n="lblSlug">Project Slug</label>
+            <input id="fSlug" placeholder="e.g. genlayer-sla-oracle" maxlength="64" />
+            <div class="hint" data-i18n="hintSlug">Lowercase letters, digits, '-' or '_' (1–64 chars).</div>
+            <div class="err-text hidden" id="errSlug"></div>
+          </div>
+
+          <div class="field">
+            <label for="fRepoName" data-i18n="lblRepoName">Project Name</label>
+            <input id="fRepoName" placeholder="e.g. GenLayer SLA Oracle" maxlength="100" />
+            <div class="err-text hidden" id="errRepoName"></div>
+          </div>
+
+          <div class="field">
+            <label for="fDocsUrl" data-i18n="lblDocsUrl">Documentation URL (Raw Markdown / Docs Page)</label>
+            <input id="fDocsUrl" type="url" placeholder="https://raw.githubusercontent.com/.../README.md" />
+            <div class="err-text hidden" id="errDocsUrl"></div>
+          </div>
+
+          <div class="field">
+            <label for="fCodeUrl" data-i18n="lblCodeUrl">Source Code URL (Raw Contract / Source File)</label>
+            <input id="fCodeUrl" type="url" placeholder="https://raw.githubusercontent.com/.../contract.py" />
+            <div class="err-text hidden" id="errCodeUrl"></div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="registerSubmitBtn" data-i18n="btnRegister">Register Project Pair</button>
+        </form>
+
+        <div class="panel">
+          <h2 style="margin-top:0" data-i18n="runAuditHeading">2. Dispatch Consensus Audit</h2>
+          <p class="hint" data-i18n="runAuditHint">Select a registered project below to run Stage 1 (reachability + symbol extraction) and Stage 2 (prompt_comparative semantic diff).</p>
+
+          <div class="field">
+            <label for="auditTargetSelect" data-i18n="lblTargetProject">Target Project (Registered)</label>
+            <select id="auditTargetSelect"></select>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="runAuditBtn" data-i18n="btnRunAudit">Run audit_sync(slug)</button>
+
+          <div class="striped-bar-wrap">
+            <div class="striped-bar-head">
+              <span id="auditBarStatus" data-i18n="auditIdleLabel">Ready for validator dispatch</span>
+              <strong class="mono" id="auditBarPct" style="color:var(--accent)">0%</strong>
+            </div>
+            <div class="striped-track">
+              <div class="striped-fill" id="auditBarFill" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="step-list" style="margin-top:14px" id="auditPipeline">
+            <div class="step-item" data-stage="1">
+              <strong data-i18n="stage1Title">Stage 1 · strict_eq Reachability & Signal Extraction</strong>
+              <div class="hint" data-i18n="stage1Desc">Validators fetch both URLs via gl.nondet.web.get() and deterministically extract public function names and 0x addresses.</div>
+            </div>
+            <div class="step-item" data-stage="2">
+              <strong data-i18n="stage2Title">Stage 2 · prompt_comparative Semantic Diff</strong>
+              <div class="hint" data-i18n="stage2Desc">Validators cross-check docs against extracted symbols and source excerpts within +/- 10 score tolerance.</div>
+            </div>
+            <div class="step-item" data-stage="3">
+              <strong data-i18n="stage3Title">Stage 3 · Deterministic State & Ring Buffer</strong>
+              <div class="hint" data-i18n="stage3Desc">Contract maps sync_score to IN_SYNC / MINOR_DRIFT / MAJOR_DRIFT and appends an AuditRecord to bounded history.</div>
+            </div>
+          </div>
+
+          <div class="terminal-log" id="auditLogOutput">$ genlayer-docdrift ready · awaiting audit_sync(slug)...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: DIAGNOSIS REPORT -->
+    <section id="view-report" class="hidden">
+      <div id="reportContainer"></div>
+    </section>
+
+    <!-- VIEW 4: HOW CONSENSUS WORKS -->
+    <section id="view-consensus" class="hidden">
+      <div class="hero-stage" style="min-height:auto;padding:24px 28px">
+        <div class="hero-content">
+          <div class="hero-badge"><span class="hero-badge-dot"></span><span data-i18n="consKicker">PROTOCOL ARCHITECTURE</span></div>
+          <h1 style="font-size:28px" data-i18n="consTitle">How DocDrift Consensus Works</h1>
+          <p data-i18n="consDesc">Traditional EVM contracts cannot read external documentation or source repositories. DocDrift combines deterministic symbol extraction with GenLayer's native web + LLM consensus primitives.</p>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <div class="panel">
+          <h3 style="margin-top:0" data-i18n="consCard1Title">1. Deterministic Anti-Spam & Pair Deduplication</h3>
+          <p class="hint" data-i18n="consCard1Body">Slugs and (docs_url, code_url) pairs are deduplicated on-chain via TreeMap indexes. Only project owners or the contract owner can update URLs or pause a project.</p>
+        </div>
+        <div class="panel">
+          <h3 style="margin-top:0" data-i18n="consCard2Title">2. Signal Extraction + Two-Stage Consensus</h3>
+          <p class="hint" data-i18n="consCard2Body">Stage 1 enforces gl.eq_principle.strict_eq on HTTP status and extracts full-source function signatures & 0x addresses. Stage 2 runs prompt_comparative against those anchors.</p>
+        </div>
+        <div class="panel">
+          <h3 style="margin-top:0" data-i18n="consCard3Title">3. Threshold-Enforced Verdicts & Ring History</h3>
+          <p class="hint" data-i18n="consCard3Body">Instead of trusting raw LLM verdict labels, the contract deterministically computes IN_SYNC (>= 80), MINOR_DRIFT (50–79), or MAJOR_DRIFT (< 50) from sync_score and keeps a 50-slot ring buffer.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modalTitle"></h2>
+        <button type="button" class="btn btn-sm" id="modalCloseX" aria-label="Close">✕</button>
+      </div>
+      <div id="modalBody" style="font-size:13.5px; color:#cbd5e1;"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-sm" id="modalCancelBtn"></button>
+        <button type="button" class="btn btn-sm btn-primary" id="modalConfirmBtn"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toastEl" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./assets/app.js"></script>
+</body>
+</html>
