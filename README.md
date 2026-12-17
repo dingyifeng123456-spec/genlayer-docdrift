@@ -3,7 +3,7 @@
 **DocDrift** is a decentralized documentation-to-code audit protocol and interactive Web3 dApp built on **GenLayer**. It detects stale READMEs, phantom functions, and outdated contract addresses by combining **deterministic source signal extraction** with **two-stage GenLayer web + LLM validator consensus**.
 
 - **Live Web App (GitHub Pages):** https://dingyifeng123456-spec.github.io/genlayer-docdrift/
-- **GenLayer Studio Contract:** `0x6bB2DA30Fe97392F378052cA5D221ECab0c1985e` ([Studio Explorer](https://explorer-studio.genlayer.com/address/0x6bB2DA30Fe97392F378052cA5D221ECab0c1985e))
+- **GenLayer Studio Contract:** `0xc6908C7f86Ad945E6e550e7791FeF690d40D955C` ([Studio Explorer](https://explorer-studio.genlayer.com/address/0xc6908C7f86Ad945E6e550e7791FeF690d40D955C))
 
 ---
 
@@ -41,12 +41,11 @@ Traditional EVM smart contracts cannot fetch external documentation or verify wh
 ## Live GenLayer Studio Proof
 
 - **Network:** GenLayer Studio (`chainId: 61999`, `https://studio.genlayer.com/api`)
-- **Contract (`DocDrift`):** `0x6bB2DA30Fe97392F378052cA5D221ECab0c1985e`
-- **Deploy Tx (`in_sync_threshold=80`, `minor_drift_threshold=50`):** `0x353576827370c0c194df9602dc149bf570687d0f5afe855844ebd0ffaaab799d` (`FINALIZED`)
+- **Contract (`DocDrift`):** `0xc6908C7f86Ad945E6e550e7791FeF690d40D955C`
+- **Deploy Tx (`in_sync_threshold=80`, `minor_drift_threshold=50`):** `0x1e1943b3420b98ef9f0bb7fd0446dd106b63f4ed2c4ac298753992d916fa58cb` (`FINALIZED`)
 - **Verified Live Transactions:**
-  - `register_project("genlayer-sla-oracle", ...)`: `0x32461f1b2089489c842416173c36f68ab93542f786882b2e79e70fc160ec7d29` (`FINALIZED`)
-  - `audit_sync("genlayer-sla-oracle")`: `0x4ecdce0d97ef4c2008d4b196bf833888dbfb78b6294f341ed0c1b90d59fe51f2` (`FINALIZED` — `IN_SYNC`, `90/100`, `12` extracted symbols; accurately detected two undocumented methods `set_sla_thresholds` and `update_service` in README!)
-  - `register_project("genlayer-semantic-registry", ...)`: `0x6f4b8acc8eea466c18c130db8503674b27070805668c192cff9faf7682455267` (`FINALIZED`)
+  - `register_project("genlayer-sla-oracle", ...)`: `0x4ab877d3a5e61fbfc480ecc9b4db951c13574aa1c331032c2c26465bd8bd6cf8` (`FINALIZED`)
+  - `audit_sync("genlayer-sla-oracle")`: `0x47af3e38c8b6f10b77dd8985ba612cd2f4a60fa28342f5b1a0ee6906cde5140a` (`FINALIZED` — `IN_SYNC`, `95/100`, `12` extracted symbols)
 
 ---
 

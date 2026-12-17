@@ -14,7 +14,7 @@ const STUDIO_CHAIN = {
   explorerUrl: "https://explorer-studio.genlayer.com",
 };
 
-const DEFAULT_CONTRACT_ADDRESS = "0x6bB2DA30Fe97392F378052cA5D221ECab0c1985e";
+const DEFAULT_CONTRACT_ADDRESS = "0xc6908C7f86Ad945E6e550e7791FeF690d40D955C";
 
 const SEED_PROJECTS = [
   {
