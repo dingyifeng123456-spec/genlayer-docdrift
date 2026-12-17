@@ -206,12 +206,22 @@ class DocDrift(gl.Contract):
 
         old_pair = f"{proj.docs_url}|{proj.code_url}"
         new_pair = f"{clean_docs}|{clean_code}"
+        urls_changed = (clean_docs != proj.docs_url) or (clean_code != proj.code_url)
         if new_pair != old_pair:
             if new_pair in self.pair_to_slug:
                 raise ValueError("Target docs_url and code_url pair is already registered")
             if old_pair in self.pair_to_slug:
                 del self.pair_to_slug[old_pair]
             self.pair_to_slug[new_pair] = clean_slug
+
+        if urls_changed:
+            # Clear stale audit verdict/findings so live reads do not pair old results with unaudited URLs.
+            proj.verdict = "PENDING"
+            proj.sync_score = u256(0)
+            proj.symbols_count = u256(0)
+            proj.addresses_count = u256(0)
+            proj.mismatches_json = "[]"
+            proj.last_summary = "URLs updated; awaiting consensus audit."
 
         proj.docs_url = clean_docs
         proj.code_url = clean_code

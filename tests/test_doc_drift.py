@@ -270,6 +270,63 @@ class TestDocDrift(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.contract.audit_sync("ring-test")
 
+    def test_url_change_resets_verdict_and_clears_findings_while_retaining_history(self):
+        self.gl_mod.gl.message.sender_address = self.alice
+        self.contract.register_project(
+            "drift-reset",
+            "Drift Reset",
+            "https://example.org/v1/README.md",
+            "https://example.org/v1/contract.py",
+        )
+        self.gl_mod.gl.nondet.web.get_handler = lambda url: types.SimpleNamespace(
+            status=200,
+            body=(
+                b"def verify(x): pass\n# 0xBf4F75fD3D21240120b94cC965295D298b9A96dB"
+                if "contract" in url
+                else b"Documentation covering verify(x) for 0xBf4F75fD3D21240120b94cC965295D298b9A96dB"
+            ),
+        )
+        self.gl_mod.gl.nondet.exec_prompt_handler = (
+            lambda prompt: '{"sync_score": 68, "verdict": "MINOR_DRIFT", "mismatches": ["Missing param docs"], "summary": "Minor drift on v1."}'
+        )
+        self.assertEqual(self.contract.audit_sync("drift-reset"), "MINOR_DRIFT")
+
+        # Toggling active without changing URLs preserves current audit results
+        self.contract.update_project_urls(
+            "drift-reset",
+            "https://example.org/v1/README.md",
+            "https://example.org/v1/contract.py",
+            False,
+        )
+        unchanged = self.contract.get_project("drift-reset")
+        self.assertEqual(unchanged["verdict"], "MINOR_DRIFT")
+        self.assertEqual(unchanged["sync_score"], 68)
+        self.assertEqual(unchanged["mismatches"], ["Missing param docs"])
+
+        # Changing either URL resets current verdict/score/findings to PENDING while retaining history
+        self.gl_mod.gl.message.sender_address = self.owner
+        self.contract.update_project_urls(
+            "drift-reset",
+            "https://example.org/v2/README.md",
+            "https://example.org/v1/contract.py",
+            True,
+        )
+        reset_proj = self.contract.get_project("drift-reset")
+        self.assertEqual(reset_proj["verdict"], "PENDING")
+        self.assertEqual(reset_proj["sync_score"], 0)
+        self.assertEqual(reset_proj["symbols_count"], 0)
+        self.assertEqual(reset_proj["addresses_count"], 0)
+        self.assertEqual(reset_proj["mismatches"], [])
+        self.assertEqual(reset_proj["audit_count"], 1)
+        self.assertEqual(self.contract.list_projects("MINOR_DRIFT"), [])
+        self.assertEqual(self.contract.list_projects("PENDING")[0]["slug"], "drift-reset")
+        self.assertEqual(self.contract.get_stats()["pending_count"], 1)
+
+        history = self.contract.get_audit_history("drift-reset")
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0]["verdict"], "MINOR_DRIFT")
+        self.assertEqual(history[0]["sync_score"], 68)
+
 
 if __name__ == "__main__":
     unittest.main()
